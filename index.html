@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniEdu AI 8D — Quantum Educator & Productivity Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#05070f',
+            quantum: '#0b0f1f',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #05070f;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    /* 8D Aurora & Grid Background */
+    .aurora-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+      animation: floatAurora 16s ease-in-out infinite alternate;
+    }
+    @keyframes floatAurora {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(45px, -35px, 0) scale(1.12); }
+      100% { transform: translate3d(-35px, 40px, 0) scale(0.95); }
+    }
+
+    .perspective-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, black 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, black 35%, transparent 100%);
+    }
+
+    /* 8D Interactive Tilt Glass Cards */
+    .card-8d-wrapper {
+      perspective: 1100px;
+    }
+    .card-8d {
+      position: relative;
+      background: linear-gradient(145deg, rgba(17, 24, 46, 0.72), rgba(9, 13, 28, 0.86));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 1.25rem;
+      transform-style: preserve-3d;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+      overflow: hidden;
+    }
+    .card-8d:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow:
+        0 20px 45px -15px rgba(2, 6, 23, 0.85),
+        0 0 28px -4px rgba(56, 189, 248, 0.22);
+    }
+    .card-8d .sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(255, 255, 255, 0.11),
+        rgba(56, 189, 248, 0.05) 35%,
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .card-8d:hover .sheen {
+      opacity: 1;
+    }
+    .card-8d-content {
+      transform: translateZ(18px);
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.7); }
+
+    /* Quantum Loader */
+    .quantum-ring {
+      border: 3px solid transparent;
+      border-top-color: #38bdf8;
+      border-right-color: #a855f7;
+      border-radius: 50%;
+      animation: spinQuantum 0.9s linear infinite;
+    }
+    @keyframes spinQuantum {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Rich Markdown Output Formatting */
+    .ai-markdown h1, .ai-markdown h2, .ai-markdown h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      color: #f8fafc;
+      font-weight: 700;
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+    .ai-markdown h1 { font-size: 1.4rem; border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 0.35rem; }
+    .ai-markdown h2 { font-size: 1.18rem; color: #38bdf8; }
+    .ai-markdown h3 { font-size: 1.04rem; color: #c084fc; }
+    .ai-markdown p { margin-bottom: 0.75rem; line-height: 1.68; color: #e2e8f0; }
+    .ai-markdown ul, .ai-markdown ol { margin-left: 1.35rem; margin-bottom: 0.85rem; color: #e2e8f0; }
+    .ai-markdown ul { list-style-type: disc; }
+    .ai-markdown ol { list-style-type: decimal; }
+    .ai-markdown li { margin-bottom: 0.35rem; line-height: 1.6; }
+    .ai-markdown strong { color: #ffffff; font-weight: 600; }
+    .ai-markdown code {
+      background: rgba(15, 23, 42, 0.9);
+      color: #38bdf8;
+      padding: 0.15rem 0.4rem;
+      border-radius: 0.35rem;
+      font-size: 0.88em;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .ai-markdown blockquote {
+      border-left: 3px solid #f97316;
+      background: rgba(249, 115, 22, 0.08);
+      padding: 0.65rem 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+      margin: 0.75rem 0;
+      color: #fed7aa;
+    }
+    .ai-markdown table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 0.6rem;
+      overflow: hidden;
+    }
+    .ai-markdown th {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-weight: 600;
+    }
+    .ai-markdown td {
+      padding: 0.6rem 0.85rem;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      color: #e2e8f0;
+      vertical-align: top;
+    }
+    .ai-markdown tr:nth-child(even) td {
+      background: rgba(30, 41, 59, 0.35);
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printable-output, #printable-output * { visibility: visible; }
+      #printable-output {
+        position: fixed;
+        inset: 0;
+        background: white !important;
+        color: black !important;
+        padding: 24px;
+      }
+      #printable-output .ai-markdown * { color: black !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-cyan-500/30 selection:text-cyan-100">
+
+  <!-- 8D Interactive Neural Canvas -->
+  <canvas id="neural-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+  <div class="perspective-grid"></div>
+
+  <!-- Floating Aurora Orbs -->
+  <div class="aurora-orb w-[440px] h-[440px] bg-cyan-500/25 -top-24 -left-20"></div>
+  <div class="aurora-orb w-[500px] h-[500px] bg-violet-600/25 top-1/3 -right-32" style="animation-delay: -5s;"></div>
+  <div class="aurora-orb w-[420px] h-[420px] bg-orange-500/20 bottom-0 left-1/3" style="animation-delay: -10s;"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed bottom-6 right-6 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Main App Shell -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20">
+
+    <!-- Top Navigation / Hero Header -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 pb-7 border-b border-slate-800/80">
+      <div class="flex items-center gap-4">
+        <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-orange-500 p-[2px] shadow-lg shadow-cyan-500/20">
+          <div class="w-full h-full bg-obsidian rounded-[14px] flex items-center justify-center">
+            <svg class="w-7 h-7 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-white via-cyan-200 to-indigo-300 bg-clip-text text-transparent">
+              OmniEdu AI <span class="text-orange-400">8D</span>
+            </h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+              Quantum AI Active • Zero Setup
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Next-Gen 8D Educator & Classroom Productivity Suite • 33 Instant AI Engines Ready
+          </p>
+        </div>
+      </div>
+
+      <!-- Search + Pinned Filter -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <div class="relative flex-1 sm:w-72">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M16.65 10.82a5.83 5.83 0 11-11.66 0 5.83 5.83 0 0111.66 0z"/>
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search 33 AI tools (e.g. Lesson, Rubric, Lab)..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/70 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 transition"
+          />
+        </div>
+        <button
+          id="toggle-favorites-btn"
+          class="px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/70 hover:border-amber-400/60 text-sm font-medium text-slate-200 flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <span id="fav-star-icon" class="text-amber-400">★</span>
+          <span>Pinned (<span id="fav-count">0</span>)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Category Filter Pills (Matches Screenshot Categories + Bonus) -->
+    <nav aria-label="Tool Categories" class="mt-6 flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar" id="category-tabs">
+      <!-- Populated dynamically -->
+    </nav>
+
+    <!-- Stats / Quick Launch Strip -->
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+      <div id="results-counter">Showing <span class="text-cyan-300 font-semibold">33</span> AI tools</div>
+      <div class="flex items-center gap-4">
+        <span class="hidden sm:inline">✨ Hover cards for 8D spatial tilt</span>
+        <span class="text-slate-500">|</span>
+        <span>⚡ Powered by Gemini 3 Flash</span>
+      </div>
+    </div>
+
+    <!-- 8D Tools Grid -->
+    <main id="tools-grid" class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      <!-- Cards injected via JS -->
+    </main>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-20">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-800/80 text-cyan-400 mb-4 text-2xl">🔭</div>
+      <h3 class="text-lg font-display font-semibold text-white">No matching AI tools found</h3>
+      <p class="text-sm text-slate-400 mt-1">Try clearing your search filter or switching back to "All" tools.</p>
+      <button onclick="resetFilters()" class="mt-4 px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-white text-sm font-medium hover:opacity-90 transition cursor-pointer">
+        Show All 33 Tools
+      </button>
+    </div>
+  </div>
+
+  <!-- Holographic Tool Workspace Modal -->
+  <div id="tool-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-2 sm:p-4 md:p-6 bg-black/75 backdrop-blur-md">
+    <div class="relative w-full max-w-6xl max-h-[94vh] flex flex-col rounded-3xl bg-[#090d1e]/95 border border-cyan-500/30 shadow-[0_0_70px_rgba(6,182,212,0.2)] overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-slate-800 bg-slate-900/70">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div id="modal-icon" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-slate-800 border border-slate-700"></div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 id="modal-title" class="font-display text-lg sm:text-xl font-bold text-white truncate">Tool Name</h2>
+              <span id="modal-badge" class="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Category</span>
+            </div>
+            <p id="modal-desc" class="text-xs sm:text-sm text-slate-400 truncate">Tool description</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="modal-fav-btn" title="Pin Tool" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+            ☆
+          </button>
+          <button onclick="closeModal()" title="Close Workspace" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-rose-500/20 hover:text-rose-300 text-slate-300 transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body: Split Pane (Inputs / Chat vs AI Output) -->
+      <div class="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-800">
+
+        <!-- Left Pane: Configuration Form OR Interactive Chat -->
+        <div id="modal-left-pane" class="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between bg-slate-950/40">
+          <div id="dynamic-form-container" class="space-y-4">
+            <!-- Dynamic inputs injected here -->
+          </div>
+
+          <div id="form-actions-bar" class="pt-5 mt-5 border-t border-slate-800/80 flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="autoFillExample()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs sm:text-sm font-medium transition cursor-pointer flex items-center gap-1.5">
+              <span>✨</span> Auto-Fill Example
+            </button>
+            <button type="button" id="generate-btn" onclick="runToolGeneration()" class="flex-1 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 via-indigo-500 to-orange-500 hover:brightness-110 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 transition cursor-pointer flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+              <span>Generate with AI</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Pane: Quantum Output Studio -->
+        <div id="modal-right-pane" class="lg:col-span-7 p-5 sm:p-6 flex flex-col bg-[#060916]">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800/80">
+            <span class="text-xs font-semibold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              AI Output Canvas
+            </span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="copyOutput()" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-medium text-slate-200 transition cursor-pointer">
+                📋 Copy
+              </button>
+              <button onclick="downloadOutput()" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-medium text-slate-200 transition cursor-pointer">
+                ⬇️ Download .md
+              </button>
+              <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-medium text-slate-200 transition cursor-pointer">
+                🖨️ Print
+              </button>
+            </div>
+          </div>
+
+          <!-- Output Display Area -->
+          <div id="printable-output" class="flex-1 overflow-y-auto min-h-[320px] max-h-[58vh] pr-1">
+            <!-- Empty Placeholder -->
+            <div id="output-placeholder" class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/15 to-violet-500/15 border border-cyan-500/25 flex items-center justify-center mb-4 text-3xl">
+                🧠
+              </div>
+              <h4 class="font-display font-semibold text-white text-base">Ready for Quantum Generation</h4>
+              <p class="text-xs sm:text-sm text-slate-400 max-w-md mt-1.5">
+                Fill in your parameters on the left—or click <span class="text-cyan-300 font-medium">Auto-Fill Example</span>—and hit <span class="text-orange-300 font-medium">Generate with AI</span> for instant, classroom-ready results.
+              </p>
+            </div>
+
+            <!-- Loading State -->
+            <div id="output-loading" class="hidden h-full flex flex-col items-center justify-center text-center py-16">
+              <div class="quantum-ring w-12 h-12 mb-4"></div>
+              <p class="font-display font-semibold text-cyan-300 text-base animate-pulse">Synthesizing 8D Educational Intelligence...</p>
+              <p class="text-xs text-slate-400 mt-1">Structuring accurate, standards-aligned output</p>
+            </div>
+
+            <!-- Rendered Output -->
+            <div id="output-content" class="hidden ai-markdown text-sm sm:text-base"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. BUILT-IN GEMINI AI ENGINE (Zero Manual Setup, Exponential Backoff)
+     * ============================================================================
+     */
+    const GEMINI_MODEL = "gemini-3-flash-preview";
+    const API_KEY = ""; // Automatically injected by runtime environment
+
+    async function callGeminiAI(userPrompt, systemInstruction, chatHistory = null) {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${API_KEY}`;
+
+      const contents = chatHistory
+        ? chatHistory
+        : [{ role: "user", parts: [{ text: userPrompt }] }];
+
+      const payload = {
+        contents,
+        systemInstruction: {
+          parts: [{
+            text: systemInstruction + " Format your response cleanly using Markdown (headings, bullet points, bold highlights, and Markdown tables where appropriate). Be thorough, accurate, practical, and immediately ready for classroom or educator use."
+          }]
+        }
+      };
+
+      const delays = [1000, 2000, 4000, 8000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            if (attempt < delays.length && (response.status === 429 || response.status >= 500)) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            throw new Error(`API status ${response.status}`);
+          }
+
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error("Empty response from AI");
+          return text;
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          throw err;
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 2. COMPLETE CATALOG OF ALL 31 SCREENSHOT TOOLS + 2 BONUS TOOLS (33 TOTAL)
+     * ============================================================================
+     */
+    const CATEGORIES = [
+      "All",
+      "Communication",
+      "Planning",
+      "Presentation",
+      "Teaching",
+      "Teaching Tools",
+      "Writing",
+      "Bonus Tools"
+    ];
+
+    const TOOLS = [
+      // --- ROW 1 ---
+      {
+        id: "ai-assistant",
+        title: "AI Assistant",
+        category: "Teaching Tools",
+        description: "AI Assistant for interactive conversations and personalized support",
+        iconColor: "from-violet-500 to-indigo-500",
+        svg: `<svg class="w-6 h-6 text-violet-300" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.92 2 11.75c0 2.75 1.46 5.21 3.75 6.82-.19 1.48-.88 2.86-1.91 3.84-.23.22-.07.59.25.59 1.87 0 3.74-.63 5.14-1.69.89.22 1.82.34 2.77.34 5.52 0 10-3.92 10-8.75S17.52 3 12 3z"/></svg>`,
+        isChat: true,
+        fields: [
+          { name: "roleContext", label: "Educator Role / Grade Level", type: "text", placeholder: "e.g., 8th Grade Science Teacher", example: "High School Biology & AP Environmental Science Teacher" },
+          { name: "prompt", label: "Ask OmniEdu AI Anything", type: "textarea", placeholder: "How can I help you plan, differentiate, or brainstorm today?", example: "Give me 5 creative hook ideas to introduce cellular respiration to distracted 10th graders." }
+        ],
+        systemPrompt: "You are OmniEdu AI Assistant, an expert pedagogical coach, curriculum designer, and classroom strategist. Give warm, actionable, deeply insightful educator advice."
+      },
+      {
+        id: "ai-detection",
+        title: "AI Detection Tool",
+        category: "Teaching Tools",
+        description: "AI content detection tool",
+        iconColor: "from-purple-500 to-pink-500",
+        svg: `<svg class="w-6 h-6 text-purple-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M8 11h6M11 8v6"/></svg>`,
+        fields: [
+          { name: "grade", label: "Expected Student Grade Level", type: "text", placeholder: "e.g., Grade 10", example: "Grade 9 English" },
+          { name: "text", label: "Paste Student Submission to Analyze", type: "textarea", rows: 6, placeholder: "Paste text here for linguistic, perplexity, and burstiness analysis...", example: "Furthermore, it is imperative to note that the Industrial Revolution served as a pivotal catalyst in reshaping socioeconomic paradigms across nineteenth-century Europe. Consequently, urbanization accelerated at an unprecedented trajectory, fostering both technological innovation and labor stratification." }
+        ],
+        systemPrompt: "You are a forensic computational linguistics & AI writing pattern analyst for educators. Analyze the submitted text objectively across: 1) Estimated AI Probability Score (0-100%) with confidence level, 2) Perplexity & Sentence Burstiness analysis, 3) Specific robotic transitions/vocabulary markers vs authentic human voice indicators, and 4) Constructive teacher guidance on discussing authorship with the student."
+      },
+      {
+        id: "ai-simulations",
+        title: "AI simulations",
+        category: "Teaching",
+        description: "AI simulations for interactive learning and personalized support",
+        iconColor: "from-indigo-500 to-cyan-500",
+        svg: `<svg class="w-6 h-6 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 017 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 01-2 2h-4a2 2 0 01-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 017-7z"/><path d="M9 21h6"/></svg>`,
+        fields: [
+          { name: "grade", label: "Grade Level", type: "text", placeholder: "e.g., Grade 7", example: "Grade 8 Social Studies" },
+          { name: "scenario", label: "Simulation Topic / Historical or Scientific Scenario", type: "text", placeholder: "e.g., Constitutional Convention Debate or Mars Colony Resource Crisis", example: "Managing a 19th-Century Transcontinental Railroad Town facing supply shortages" },
+          { name: "objective", label: "Learning Objective", type: "textarea", rows: 3, placeholder: "What decisions should students make?", example: "Students must balance economics, worker safety, environmental impact, and trade routes across 3 decision rounds." }
+        ],
+        systemPrompt: "Create an immersive, turn-based classroom AI Simulation script. Include: Scenario Briefing, Student Role Card, 3 Sequential Decision Rounds with branching choices (A, B, C) and immediate consequence tables, plus a Debrief Discussion Guide."
+      },
+      {
+        id: "worksheet-generator",
+        title: "Worksheet Generator",
+        category: "Teaching Tools",
+        description: "Generate comprehensive worksheets with multiple question types for any board and topic",
+        iconColor: "from-orange-500 to-amber-500",
+        svg: `<svg class="w-6 h-6 text-orange-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>`,
+        fields: [
+          { name: "board", label: "Curriculum / Board", type: "text", placeholder: "e.g., CBSE, Common Core, IB, GCSE", example: "Common Core / NGSS" },
+          { name: "grade", label: "Grade & Subject", type: "text", placeholder: "e.g., Grade 6 Science", example: "Grade 6 Earth Science" },
+          { name: "topic", label: "Topic", type: "text", placeholder: "e.g., Plate Tectonics & Earthquakes", example: "Plate Tectonics, Fault Lines & Seismic Waves" }
+        ],
+        systemPrompt: "Generate a complete, print-ready student worksheet including: Student Header (Name/Date/Score), Section A: 5 Multiple Choice Questions, Section B: 4 Fill-in-the-Blanks with Word Bank, Section C: 3 Short-Answer Critical Thinking Questions, Section D: 1 Challenge Bonus Question, and a clearly separated Complete Answer Key at the end."
+      },
+
+      // --- ROW 2 ---
+      {
+        id: "lesson-plan",
+        title: "Lesson Plan",
+        category: "Planning",
+        description: "Create comprehensive, standards-aligned lesson plans for any subject",
+        iconColor: "from-amber-400 to-orange-500",
+        svg: `<svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 9h10M7 12h6"/></svg>`,
+        fields: [
+          { name: "grade", label: "Grade Level & Subject", type: "text", placeholder: "e.g., Grade 5 Mathematics", example: "Grade 5 Mathematics" },
+          { name: "topic", label: "Lesson Topic", type: "text", placeholder: "e.g., Multiplying Fractions using Area Models", example: "Multiplying Fractions Using Visual Area Models" },
+          { name: "duration", label: "Class Duration", type: "text", placeholder: "e.g., 45 minutes", example: "50 minutes" }
+        ],
+        systemPrompt: "Create a comprehensive, standards-aligned lesson plan with: Learning Objectives (SWBAT), Aligned Standards, Materials Needed, Timed Pacing Table (Warm-Up/Hook, Direct Instruction, Guided Practice, Independent Practice, Closure/Exit Ticket), Differentiation (ELL, IEP, Gifted), and Assessment Strategy."
+      },
+      {
+        id: "unit-plan",
+        title: "Unit Plan Generator",
+        category: "Planning",
+        description: "Map out comprehensive multi-day teaching units with progressive learning",
+        iconColor: "from-emerald-400 to-teal-500",
+        svg: `<svg class="w-6 h-6 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="4" rx="1"/><rect x="2" y="16" width="6" height="4" rx="1"/><rect x="9" y="16" width="6" height="4" rx="1"/><rect x="16" y="16" width="6" height="4" rx="1"/><path d="M12 6v5M5 16v-3h14v3M12 11v5"/></svg>`,
+        fields: [
+          { name: "grade", label: "Grade & Subject", type: "text", placeholder: "e.g., Grade 9 World History", example: "Grade 9 World History" },
+          { name: "topic", label: "Unit Theme", type: "text", placeholder: "e.g., Ancient Civilizations & Trade Networks", example: "The Silk Road & Cultural Exchange" },
+          { name: "days", label: "Number of Days", type: "text", placeholder: "e.g., 5 Days", example: "5 Days" }
+        ],
+        systemPrompt: "Design a progressive multi-day Unit Plan with: Unit Overview, Big Ideas & Essential Questions, End-of-Unit Summative Assessment, and a detailed Day-by-Day Table (Day, Topic, Learning Target, Core Activity, Formative Check)."
+      },
+      {
+        id: "rubric-generator",
+        title: "Rubric Generator",
+        category: "Planning",
+        description: "Create clear, fair rubrics for consistent assessment of student work",
+        iconColor: "from-sky-400 to-blue-600",
+        svg: `<svg class="w-6 h-6 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>`,
+        fields: [
+          { name: "grade", label: "Grade Level", type: "text", placeholder: "e.g., Grade 8", example: "Grade 8 ELA" },
+          { name: "assignment", label: "Assignment / Project Title", type: "text", placeholder: "e.g., Persuasive Argumentative Essay", example: "Persuasive Research Essay on Renewable Energy" },
+          { name: "criteria", label: "Key Evaluation Criteria", type: "textarea", rows: 3, placeholder: "e.g., Thesis & Claim, Evidence & Citations, Organization, Conventions", example: "Thesis & Argument Clarity, Textual Evidence & Citations, Counterargument Rebuttal, Organization & Conventions" }
+        ],
+        systemPrompt: "Generate a clean, structured Markdown Table Analytic Rubric with 4 performance levels: Exemplary (4 pts), Proficient (3 pts), Developing (2 pts), and Beginning (1 pt). Include observable, student-friendly descriptors in every cell plus a total score breakdown."
+      },
+      {
+        id: "conceptual-understanding",
+        title: "Conceptual Understanding",
+        category: "Teaching",
+        description: "Generate multiple teaching strategies to help students deeply understand complex concepts",
+        iconColor: "from-yellow-400 to-amber-500",
+        svg: `<svg class="w-6 h-6 text-yellow-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.75V17h8v-2.25A7 7 0 0012 2z"/></svg>`,
+        fields: [
+          { name: "grade", label: "Grade Level", type: "text", placeholder: "e.g., Grade 10 Chemistry", example: "Grade 10 Chemistry" },
+          { name: "concept", label: "Complex Concept", type: "text", placeholder: "e.g., Covalent vs Ionic Bonding or Entropy", example: "Chemical Equilibrium & Le Chatelier's Principle" }
+        ],
+        systemPrompt: "Help students master this complex concept deeply by providing: 1) Core Mental Model, 2) 3 Concrete Analogies, 3) Visual/Kinesthetic Classroom Demonstration, 4) Top 3 Student Misconceptions & How to Correct Them, and 5) Check-for-Understanding Diagnostic Questions."
+      },
+
+      // --- ROW 3 ---
+      {
+        id: "text-dependent-questions",
+        title: "Text Dependent Questions",
+        category: "Teaching",
+        description: "Create comprehension questions that require students to analyze text evidence",
+        iconColor: "from-cyan-400 to-blue-500",
+        svg: `<svg class="w-6 h-6 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>`,
+        fields: [
+          { name: "grade", label: "Grade Level", type: "text", placeholder: "e.g., Grade 7", example: "Grade 7 Reading" },
+          { name: "passage", label: "Source Reading Passage", type: "textarea", rows: 5, placeholder: "Paste the article, story excerpt, or historical document...", example: "In 1928, Scottish bacteriologist Alexander Fleming returned from a holiday to find that a green mold, Penicillium notatum, had contaminated a Petri dish of Staphylococcus bacteria. Remarkably, the bacteria immediately surrounding the mold had been destroyed. Rather than discarding the ruined plate, Fleming investigated the 'mold juice,' unlocking the era of modern antibiotics." }
+        ],
+        systemPrompt: "Generate 6 scaffolded Text-Dependent Questions (TDQs) progressing from literal comprehension to vocabulary-in-context, author's craft, and evidence-based inference. Include exact textual evidence answers for the teacher."
+      },
+      {
+        id: "multiple-explanations",
+        title: "Multiple Explanations",
+        category: "Teaching",
+        description: "Explain concepts in multiple ways to reach all learners",
+        iconColor: "from-indigo-400 to-purple-500",
+        svg: `<svg class="w-6 h-6 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>`,
+        fields: [
+          { name: "grade", label: "Target Grade Level", type: "text", placeholder: "e.g., Grade 6", example: "Grade 6" },
+          { name: "concept", label: "Concept to Explain", type: "text", placeholder: "e.g., Photosynthesis, Gravity, Inflation, Recursion", example: "How Photosynthesis Converts Sunlight into Chemical Energy" }
+        ],
+        systemPrompt: "Explain the concept in 4 distinct, crystal-clear ways for differentiated classrooms: 1) Explain Like I'm 8 (Simple & Story-driven), 2) Visual Metaphor & Everyday Analogy, 3) Step-by-Step Mechanics (Grade-Level Academic), and 4) Real-World Connection & Why It Matters."
+      },
+      {
+        id: "science-labs",
+        title: "Science Labs",
+        category: "Teaching",
+        description: "Design hands-on laboratory experiments with clear procedures and safety guidelines",
+        iconColor: "from-emerald-400 to-lime-500",
+        svg: `<svg class="w-6 h-6 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v5.5L4.5 18a1.5 1.5 0 001.3 2.25h12.4A1.5 1.5 0 0019.5 18L14 8.5V3"/><path d="M7 14h10"/></svg>`,
+        fields: [
+          { name: "grade", label: "Grade Level", type: "text", placeholder: "e.g., Grade 8 Physical Science", example: "Grade 8 Physical Science" },
+          { name: "topic", label: "Lab Topic", type: "text", placeholder: "e.g., Endothermic vs Exothermic Reactions", example: "Endothermic vs. Exothermic Chemical Reactions" },
+          { name: "materials", label: "Available Materials (Optional)", type: "text", placeholder: "e.g., Baking soda, vinegar, yeast, hydrogen peroxide, thermometers", example: "Baking soda, vinegar, yeast, hydrogen peroxide, cups, thermometers" }
+        ],
+        systemPrompt: "Create a complete, safe, hands-on Science Lab Guide containing: Lab Title & Investigative Question, Hypothesis Prompt, Materials List, Mandatory Safety Guidelines, Step-by-Step Procedure, Markdown Data Collection Table, and Post-Lab Analysis Questions."
+      },
+      {
+        id: "math-story-problems",
+        title: "Math Story Word Problems",
+        category: "Teaching",
+        description: "Generate engaging word problems that connect math concepts to real-life stories",
+        iconColor: "from-lime-400 to-emerald-500",
+        svg: `<svg class="w-6 h-6 text-lime-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9h4M9 7v4M14 11h4M7 15h10"/></svg>`,
+        fields: [
+          { name: "grade", label: "Grade Level", type: "text", placeholder: "e.g., Grade 4", example: "Grade 5" },
+          { name: "mathTopic", label: "Math Concept / Skill", type: "text", placeholder: "e.g., Percentages, Ratios, Linear Equations", example: "Ratios, Proportions, and Unit Rates" },
+          { name: "theme", label: "Student Interest / Story Theme", type: "text", placeholder: "e.g., Space exploration, bakery, soccer tournament, gaming", example: "Designing a futuristic Mars Greenhouse & Rocket Fuel budget" }
+        ],
+        systemPrompt: "Generate 5 engaging, progressive Math Story Word Problems (2 Foundational, 2 Intermediate, 1 Challenge) woven around the requested theme. Follow with a clean, step-by-step Worked Solutions Key."
+      },
+
+      // --- ROW 4 ---
+      {
+        id: "vocabulary-generator",
+        title: "Vocabulary List Generator",
+        category: "Teaching Tools",
+        description: "Extract and define key vocabulary terms from texts or topics",
+        iconColor: "from-blue-400 to-indigo-500",
+        svg: `<svg class="w-6 h-6 text-blue-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>`,
+        fields: [
+          { name: "grade", label: "Grade Level", type: "text", placeholder: "e.g., Grade 6", example: "Grade 7" },
+          { name: "topicOrText", label: "Topic or Source Text", type: "textarea", rows: 4, placeholder: "Enter a topic (e.g., Ecosystems) or paste a reading passage...", example: "Ecosystems, Biodiversity, Trophic Levels, and Symbiosis" }
+        ],
+        systemPrompt: "Generate a rich Vocabulary Study Guide featuring a Markdown Table of 10 essential terms (Term, Part of Speech, Student-Friendly Definition, Context Sentence, Memory Hook/Etymology) plus a quick 5-question matching mini-quiz."
+      },
+      {
+        id: "writing-feedback",
+        title: "Writing Feedback",
+        category: "Writing",
+        description: "Provide detailed, constructive feedback on student writing",
+        iconColor: "from-amber-400 to-orange-500",
+        svg: `<svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+        fields: [
+          { name: "grade", label: "Grade Level & Assignment Goal", type: "text", placeholder: "e.g., Grade 7 Narrative Essay", example: "Grade 7 Descriptive Narrative Essay" },
+          { name: "studentWork", label: "Student Writing Sample", type: "textarea", rows: 5, placeholder: "Paste student's draft here...", example: "The storm came fast and everyone was scared. We ran inside the old barn and the wind was super loud like a train. I looked out the crack and saw trees bending way over. It was the craziest night of my whole life." }
+        ],
+        systemPrompt: "Provide encouraging, growth-mindset teacher feedback structured into: 1) 🌟 Glows (Specific Strengths), 2) 🌱 Grows (Targeted Areas for Improvement), 3) Grammar & Style Polish Tips, and 4) A 'Next Step' Revision Challenge for the student."
+      },
+      {
+        id: "5e-lesson-plan",
+        title: "5E Model Lesson Plan",
+        category: "Planning",
+        description: "Create engaging, inquiry-based lesson plans following the 5E framework (Engage, Explore, Explain, Elaborate, Evaluate)",
+        iconColor: "from-emerald-400 to-cyan-500",
+        svg: `<svg class="w-6 h-6 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>`,
+        fields: [
+          { name: "grade", label: "Grade & Subject", type: "text", placeholder: "e.g., Grade 6 Science", example: "Grade 6 Science" },
+          { name: "topic", label: "Inquiry Topic", type: "text", placeholder: "e.g., Density and Buoyancy", example: "Density, Buoyancy, and Why Giant Steel Ships Float" }
+        ],
+        systemPrompt: "Design an inquiry-based 5E Lesson Plan clearly broken into: 1) Engage (Phenomenon/Hook), 2) Explore (Hands-on Student Investigation), 3) Explain (Sense-making & Vocabulary), 4) Elaborate (Real-world Application/Extension), and 5) Evaluate (Formative & Summative Checks)."
+      },
+      {
+        id: "text-summarizer",
+        title: "Text Summarizer",
+        category: "Writing",
+        description: "Condense long texts into clear, grade-appropriate summaries",
+        iconColor: "from-rose-400 to-orange-500",
+        svg: `<svg class="w-6 h-6 text-rose-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h12M4 18h8"/></svg>`,
+        fields: [
+          { name: "grade", label: "Target Reading Level", type: "text", placeholder: "e.g., Grade 5 or Executive Brief", example: "Grade 6 Student Summary" },
+          { name: "text", label: "Text to Summarize", type: "textarea", rows: 5, placeholder: "Paste article, chapter notes, or policy document...", example: "Quantum computing harnesses the laws of quantum mechanics to solve problems too complex for classical computers. Unlike classical bits that represent either a 0 or a 1, quantum bits—or qubits—can exist in a superposition of both states simultaneously. Combined with entanglement, this allows quantum processors to explore vast solution spaces in parallel." }
+        ],
+        systemPrompt: "Summarize the provided text clearly for the requested level. Include: 1) One-Sentence TL;DR, 2) Key Takeaways (Bullet Points), and 3) Important Terms Explained Simply."
+      },
+
+      // --- ROW 5 ---
+      {
+        id: "text-proofreader",
+        title: "Text Proofreader",
+        category: "Writing",
+        description: "Fix grammar, spelling, and punctuation errors while improving clarity",
+        iconColor: "from-indigo-400 to-blue-500",
+        svg: `<svg class="w-6 h-6 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>`,
+        fields: [
+          { name: "text", label: "Text to Proofread", type: "textarea", rows: 5, placeholder: "Paste your text, newsletter, or handout...", example: "Dear parents, please remember that thier is no school on friday due to teacher workshop. Make sure your child bring there permission slips by thursday morning!" }
+        ],
+        systemPrompt: "Proofread the text carefully. Provide: 1) Polished, Error-Free Corrected Version, and 2) A concise Bullet List of Corrections Made (grammar, spelling, punctuation, and clarity improvements)."
+      },
+      {
+        id: "email-family",
+        title: "Email Family",
+        category: "Communication",
+        description: "Write professional, warm emails to communicate with students' families",
+        iconColor: "from-pink-400 to-rose-500",
+        svg: `<svg class="w-6 h-6 text-pink-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+        fields: [
+          { name: "tone", label: "Tone & Language", type: "text", placeholder: "e.g., Warm & Encouraging (English)", example: "Warm, supportive, and collaborative (English)" },
+          { name: "context", label: "Purpose / Student Update", type: "textarea", rows: 4, placeholder: "e.g., Celebrating improvement in math, or upcoming field trip reminder...", example: "Sharing positive news about Leo's recent improvement in science lab teamwork while gently reminding about turning in missing homework." }
+        ],
+        systemPrompt: "Write a warm, empathetic, and professional email to a student's family. Include 2 catchy Subject Line options, a supportive opening, clear details, and an inviting call to partnership."
+      },
+      {
+        id: "professional-email",
+        title: "Professional Email",
+        category: "Communication",
+        description: "Write clear, professional emails for school communications",
+        iconColor: "from-sky-400 to-cyan-500",
+        svg: `<svg class="w-6 h-6 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>`,
+        fields: [
+          { name: "recipient", label: "Recipient Role", type: "text", placeholder: "e.g., School Principal, Department Chair, Guest Speaker", example: "School Principal & Curriculum Director" },
+          { name: "purpose", label: "Email Topic & Key Points", type: "textarea", rows: 4, placeholder: "What do you want to request, propose, or share?", example: "Proposing a cross-curricular STEM & Robotics showcase night for families next month and requesting use of the gymnasium." }
+        ],
+        systemPrompt: "Draft a crisp, well-structured, persuasive professional school email with Subject Line options, clear executive summary, bulleted logistics, and polite closing."
+      },
+      {
+        id: "email-responder",
+        title: "Email Responder",
+        category: "Communication",
+        description: "Generate professional responses to emails from parents, colleagues, or administrators",
+        iconColor: "from-amber-400 to-yellow-500",
+        svg: `<svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 00-4-4H4"/></svg>`,
+        fields: [
+          { name: "incoming", label: "Incoming Email Received", type: "textarea", rows: 4, placeholder: "Paste the email you received...", example: "Hi, I'm concerned that my daughter received a C on her history project. She worked hard all weekend and doesn't understand why she lost points. Can we discuss this?" },
+          { name: "intent", label: "Your Desired Response Points", type: "textarea", rows: 3, placeholder: "e.g., Validate effort, explain rubric points lost on citations, offer revision/meeting", example: "Validate her hard work, explain that primary source citations were missing per the rubric, and offer a 10-minute call or revision opportunity." }
+        ],
+        systemPrompt: "Craft a diplomatic, empathetic, de-escalating, and clear email reply that directly addresses the sender's concerns while maintaining professional boundaries and positive collaboration."
+      },
+
+      // --- ROW 6 ---
+      {
+        id: "text-translator",
+        title: "Text Translator",
+        category: "Communication",
+        description: "Translate educational content accurately between languages",
+        iconColor: "from-teal-400 to-emerald-500",
+        svg: `<svg class="w-6 h-6 text-teal-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>`,
+        fields: [
+          { name: "targetLang", label: "Target Language", type: "text", placeholder: "e.g., Spanish, Hindi, French, Mandarin, Arabic", example: "Spanish (Family-Friendly School Communication)" },
+          { name: "text", label: "Educational Text or Parent Note", type: "textarea", rows: 4, placeholder: "Enter text to translate...", example: "Welcome to Back-to-School Night! Tonight we will review our class curriculum, homework expectations, and upcoming science fair projects." }
+        ],
+        systemPrompt: "Provide an accurate, culturally natural translation into the requested language, preserving academic and welcoming school tone. Include brief cultural/terminology notes if helpful."
+      },
+      {
+        id: "syllabus-generator",
+        title: "Syllabus Generator",
+        category: "Planning",
+        description: "Create comprehensive course syllabi with clear expectations and policies",
+        iconColor: "from-lime-400 to-green-500",
+        svg: `<svg class="w-6 h-6 text-lime-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M5 6h14M5 12h14M5 18h14"/></svg>`,
+        fields: [
+          { name: "course", label: "Course Title & Grade Level", type: "text", placeholder: "e.g., Grade 10 Modern World History", example: "Grade 10 Honors Biology" },
+          { name: "details", label: "Grading Weights & Key Policies", type: "textarea", rows: 4, placeholder: "e.g., Semester length, lab expectations, late work policy...", example: "Full-year course. Grading: 40% Assessments, 30% Labs & Projects, 20% Classwork, 10% Participation. Include lab safety and academic integrity policies." }
+        ],
+        systemPrompt: "Generate a complete, well-formatted Course Syllabus including: Course Description, Learning Outcomes, Required Materials, Grading Breakdown Table, Classroom Expectations & Late Work Policy, and a Quarter-by-Quarter Scope & Sequence."
+      },
+      {
+        id: "pbl-generator",
+        title: "Project Based Learning (PBL)",
+        category: "Planning",
+        description: "Design authentic, engaging PBL units that connect learning to real-world challenges",
+        iconColor: "from-blue-500 to-indigo-600",
+        svg: `<svg class="w-6 h-6 text-blue-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>`,
+        fields: [
+          { name: "grade", label: "Grade & Subject", type: "text", placeholder: "e.g., Grade 7 Environmental Science", example: "Grade 7 Environmental Science & Civics" },
+          { name: "challenge", label: "Real-World Challenge / Theme", type: "text", placeholder: "e.g., Reducing School Food Waste or Designing Sustainable Cities", example: "Designing a Zero-Waste Cafeteria System for Our School" }
+        ],
+        systemPrompt: "Create a Gold-Standard Project Based Learning (PBL) blueprint with: Compelling Driving Question, Entry Event, Student Team Roles, Weekly Milestone Checkpoints Table, Voice & Choice Options, and Public Audience Exhibition."
+      },
+      {
+        id: "presentation-generator",
+        title: "Presentation Generator",
+        category: "Presentation",
+        description: "Create engaging slide presentations for classroom instruction",
+        iconColor: "from-rose-500 to-cyan-500",
+        svg: `<svg class="w-6 h-6 text-rose-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M7 8h10M7 12h6"/></svg>`,
+        fields: [
+          { name: "grade", label: "Grade Level", type: "text", placeholder: "e.g., Grade 8", example: "Grade 8 Astronomy" },
+          { name: "topic", label: "Presentation Topic", type: "text", placeholder: "e.g., Life Cycle of Stars", example: "The Life Cycle of Stars: From Nebula to Supernova & Black Holes" },
+          { name: "slides", label: "Number of Slides", type: "text", placeholder: "e.g., 8 Slides", example: "8 Slides" }
+        ],
+        systemPrompt: "Generate a complete slide-by-slide classroom presentation deck. For EVERY slide, provide: Slide Number & Title, Concise On-Slide Bullet Points, Suggested Visual/Diagram Prompt, and Teacher Speaker Notes with a student discussion prompt."
+      },
+
+      // --- ROW 7 ---
+      {
+        id: "real-world-connections",
+        title: "Real World Connections",
+        category: "Teaching",
+        description: "Show students how academic concepts apply to their daily lives and future careers",
+        iconColor: "from-cyan-400 to-purple-500",
+        svg: `<svg class="w-6 h-6 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>`,
+        fields: [
+          { name: "grade", label: "Grade Level", type: "text", placeholder: "e.g., Grade 9 Algebra", example: "Grade 9 Algebra" },
+          { name: "topic", label: "Academic Concept", type: "text", placeholder: "e.g., Quadratic Functions or Exponential Growth", example: "Exponential Growth & Decay" }
+        ],
+        systemPrompt: "Answer 'When will I ever use this?' with energy and precision! Provide: 1) 4 Everyday Life Examples teens actually care about, 2) 4 Modern STEM/Creative Careers using this concept daily, and 3) A quick 5-minute 'Real World Hook' activity."
+      },
+      {
+        id: "data-table-analysis",
+        title: "Data Table Analysis",
+        category: "Teaching Tools",
+        description: "Create educational data tables with analysis questions to build data literacy skills",
+        iconColor: "from-blue-400 to-rose-500",
+        svg: `<svg class="w-6 h-6 text-blue-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>`,
+        fields: [
+          { name: "grade", label: "Grade & Subject", type: "text", placeholder: "e.g., Grade 7 Science or Geography", example: "Grade 8 Environmental Science" },
+          { name: "topic", label: "Dataset Topic", type: "text", placeholder: "e.g., Global Solar Energy Adoption 2015-2025", example: "Global Renewable Energy Capacity vs. Carbon Emissions (2016–2026)" }
+        ],
+        systemPrompt: "Generate a realistic, clean Markdown Data Table (6-8 rows, 4-5 columns with units) followed by 5 tiered Data Literacy Questions (reading values, calculating trends/percentages, identifying anomalies, and claim-evidence-reasoning synthesis) plus an Answer Key."
+      },
+      {
+        id: "letter-of-recommendation",
+        title: "Letter of Recommendation",
+        category: "Writing",
+        description: "Write compelling recommendation letters for students applying to schools or programs",
+        iconColor: "from-amber-400 to-sky-500",
+        svg: `<svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><circle cx="12" cy="14" r="3"/><path d="M12 17v4"/></svg>`,
+        fields: [
+          { name: "student", label: "Student Name & Target Program", type: "text", placeholder: "e.g., Maya Patel — University Engineering Honors Program", example: "Aarav Sharma — Summer Robotics & AI Research Fellowship" },
+          { name: "highlights", label: "Key Strengths, Character & Anecdotes", type: "textarea", rows: 4, placeholder: "List achievements, leadership moments, resilience, and class contributions...", example: "Top 2% in AP Physics, mentored 9th graders in coding club, stayed after school to troubleshoot sensor bugs during regional robotics finals, inquisitive and empathetic leader." }
+        ],
+        systemPrompt: "Write a compelling, authentic, vivid Letter of Recommendation that avoids generic clichés and highlights specific character anecdotes, intellectual curiosity, and leadership impact."
+      },
+      {
+        id: "text-rewriter",
+        title: "Text Rewriter",
+        category: "Writing",
+        description: "Transform text for different audiences, reading levels, or purposes",
+        iconColor: "from-yellow-400 to-pink-500",
+        svg: `<svg class="w-6 h-6 text-yellow-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 114 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>`,
+        fields: [
+          { name: "target", label: "Target Audience / Reading Level / Tone", type: "text", placeholder: "e.g., 4th Grade Reading Level, or Engaging Podcast Script", example: "Grade 4 Reading Level with engaging storytelling tone" },
+          { name: "text", label: "Original Text", type: "textarea", rows: 4, placeholder: "Paste text to adapt...", example: "Photosynthetic organisms synthesize organic compounds from inorganic carbon dioxide and water utilizing radiant energy absorbed by chlorophyll pigments within chloroplasts." }
+        ],
+        systemPrompt: "Rewrite the text cleanly to match the target reading level, audience, and tone while preserving 100% factual accuracy. Include a short list of key vocabulary kept or simplified."
+      },
+
+      // --- ROW 8 ---
+      {
+        id: "song-generator",
+        title: "Song Generator",
+        category: "Teaching",
+        description: "Transform lessons into memorable songs set to familiar tunes",
+        iconColor: "from-indigo-400 to-emerald-400",
+        svg: `<svg class="w-6 h-6 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+        fields: [
+          { name: "topic", label: "Lesson Topic & Key Facts", type: "text", placeholder: "e.g., Order of Operations (PEMDAS) or Water Cycle", example: "The Water Cycle: Evaporation, Condensation, Precipitation, Collection" },
+          { name: "tune", label: "Familiar Tune / Rhythm Style", type: "text", placeholder: "e.g., Twinkle Twinkle Little Star, Old Town Road, Upbeat Pop Rap", example: "Twinkle, Twinkle, Little Star (or Upbeat Classroom Chant)" }
+        ],
+        systemPrompt: "Write a catchy, rhythmically accurate educational song with Verse 1, Chorus, Verse 2, and Outro set to the requested tune so students can effortlessly sing and memorize the core concepts."
+      },
+      {
+        id: "teacher-jokes",
+        title: "Teacher Jokes",
+        category: "Teaching",
+        description: "Generate clean, classroom-appropriate jokes to lighten the mood",
+        iconColor: "from-rose-400 to-amber-400",
+        svg: `<svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>`,
+        fields: [
+          { name: "subject", label: "Subject / Classroom Topic", type: "text", placeholder: "e.g., Math, Chemistry, Grammar, History", example: "Chemistry & Periodic Table" },
+          { name: "grade", label: "Grade Level", type: "text", placeholder: "e.g., Middle School", example: "Middle & High School" }
+        ],
+        systemPrompt: "Generate 8 clean, clever, classroom-appropriate teacher jokes, puns, and 'Joke of the Day' board openers tailored to the subject and grade level."
+      },
+      {
+        id: "document-analyzer",
+        title: "Document Analyzer",
+        category: "Teaching Tools",
+        description: "Analyze and summarize documents with custom instructions",
+        iconColor: "from-cyan-400 to-indigo-500",
+        svg: `<svg class="w-6 h-6 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>`,
+        fields: [
+          { name: "instructions", label: "Custom Analysis Instructions", type: "text", placeholder: "e.g., Extract action items, deadlines, and create a parent FAQ", example: "Extract all key policy changes, action items for teachers, and create a 5-bullet staff briefing." },
+          { name: "document", label: "Paste Document / Notes", type: "textarea", rows: 5, placeholder: "Paste meeting notes, curriculum policy, or study material...", example: "Staff Memo: Beginning next quarter, all science labs must submit chemical inventory logs every Friday by 3 PM. Additionally, student lab safety contracts require digital parent signatures prior to Experiment #1. Department chairs will host a 20-minute Q&A on Tuesday." }
+        ],
+        systemPrompt: "Analyze the provided document strictly following the user's custom instructions. Present findings with crisp headings, structured tables/bullets, and zero fluff."
+      },
+
+      // --- BONUS TOOLS ---
+      {
+        id: "quiz-exit-ticket",
+        title: "Quiz & Exit Ticket Maker",
+        category: "Bonus Tools",
+        description: "Instant 5-minute formative exit tickets & quick quizzes with answer explanations",
+        iconColor: "from-orange-500 to-rose-500",
+        svg: `<svg class="w-6 h-6 text-orange-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><circle cx="12" cy="12" r="10"/></svg>`,
+        fields: [
+          { name: "grade", label: "Grade & Subject", type: "text", placeholder: "e.g., Grade 6 Math", example: "Grade 6 Math" },
+          { name: "topic", label: "Today's Lesson Objective", type: "text", placeholder: "e.g., Finding Area of Triangles & Parallelograms", example: "Calculating the Area of Triangles and Parallelograms" }
+        ],
+        systemPrompt: "Create a ready-to-print '2-Per-Page' Exit Ticket (3 rapid-check questions + 1 self-reflection confidence meter) plus a complete Answer Key with common error alerts."
+      },
+      {
+        id: "iep-differentiation",
+        title: "IEP & Differentiation Adapter",
+        category: "Bonus Tools",
+        description: "Adapt any lesson or assignment with tailored accommodations for diverse learners",
+        iconColor: "from-violet-500 to-cyan-500",
+        svg: `<svg class="w-6 h-6 text-violet-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>`,
+        fields: [
+          { name: "learnerNeeds", label: "Learner Profiles / Accommodations", type: "text", placeholder: "e.g., ADHD, Dyslexia, Emerging Bilingual (ELL), Gifted Extension", example: "Students with ADHD, Dyslexia, Emerging Bilinguals (ELL), plus Gifted Extension" },
+          { name: "activity", label: "Original Lesson Activity or Assignment", type: "textarea", rows: 4, placeholder: "Paste your current task or assignment...", example: "Read a 3-page article on the American Revolution and write a 5-paragraph essay comparing Loyalist and Patriot perspectives." }
+        ],
+        systemPrompt: "Provide concrete, respectful, actionable classroom scaffolds and modified versions of the assignment tailored to each specified learner profile, preserving grade-level rigor while removing barriers."
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. STATE MANAGEMENT & PERSISTENCE
+     * ============================================================================
+     */
+    let activeCategory = "All";
+    let searchQuery = "";
+    let showPinnedOnly = false;
+    let pinnedTools = JSON.parse(localStorage.getItem("omniedu_pinned_8d") || "[]");
+    let currentTool = null;
+    let lastRawMarkdown = "";
+    let assistantChatHistory = [];
+
+    function savePinned() {
+      localStorage.setItem("omniedu_pinned_8d", JSON.stringify(pinnedTools));
+      document.getElementById("fav-count").textContent = pinnedTools.length;
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-box");
+      const toast = document.createElement("div");
+      const borderClass = type === "error" ? "border-rose-500/50 text-rose-200" : "border-cyan-400/50 text-cyan-100";
+      toast.className = `px-4 py-3 rounded-xl bg-slate-900/95 backdrop-blur-md border ${borderClass} shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    /**
+     * ============================================================================
+     * 4. RENDER CATEGORY TABS & 8D INTERACTIVE CARDS
+     * ============================================================================
+     */
+    function renderCategories() {
+      const nav = document.getElementById("category-tabs");
+      nav.innerHTML = CATEGORIES.map(cat => {
+        const isActive = activeCategory === cat;
+        return `
+          <button
+            onclick="selectCategory('${cat}')"
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+              isActive
+                ? "bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-lg shadow-orange-500/25 scale-[1.02]"
+                : "bg-slate-800/75 text-slate-300 hover:bg-slate-700/80 hover:text-white border border-slate-700/60"
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      showPinnedOnly = false;
+      updatePinnedBtnStyle();
+      renderCategories();
+      renderToolsGrid();
+    }
+
+    function updatePinnedBtnStyle() {
+      const btn = document.getElementById("toggle-favorites-btn");
+      if (showPinnedOnly) {
+        btn.classList.add("border-amber-400", "bg-amber-500/15", "text-amber-200");
+      } else {
+        btn.classList.remove("border-amber-400", "bg-amber-500/15", "text-amber-200");
+      }
+    }
+
+    function togglePin(event, toolId) {
+      event.stopPropagation();
+      if (pinnedTools.includes(toolId)) {
+        pinnedTools = pinnedTools.filter(id => id !== toolId);
+        showToast("Removed from Pinned Tools");
+      } else {
+        pinnedTools.push(toolId);
+        showToast("Pinned to quick access ★");
+      }
+      savePinned();
+      renderToolsGrid();
+      if (currentTool && currentTool.id === toolId) {
+        updateModalFavButton();
+      }
+    }
+
+    function renderToolsGrid() {
+      const grid = document.getElementById("tools-grid");
+      const emptyState = document.getElementById("empty-state");
+      const counter = document.getElementById("results-counter");
+
+      const filtered = TOOLS.filter(tool => {
+        const matchesPin = !showPinnedOnly || pinnedTools.includes(tool.id);
+        const matchesCat = activeCategory === "All" || tool.category === activeCategory;
+        const q = searchQuery.trim().toLowerCase();
+        const matchesQuery =
+          !q ||
+          tool.title.toLowerCase().includes(q) ||
+          tool.description.toLowerCase().includes(q) ||
+          tool.category.toLowerCase().includes(q);
+        return matchesPin && matchesCat && matchesQuery;
+      });
+
+      counter.innerHTML = `Showing <span class="text-cyan-300 font-semibold">${filtered.length}</span> of ${TOOLS.length} AI tools`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      grid.innerHTML = filtered.map(tool => {
+        const isPinned = pinnedTools.includes(tool.id);
+        return `
+          <div class="card-8d-wrapper">
+            <div
+              onclick="openToolModal('${tool.id}')"
+              onmousemove="handleCardTilt(event, this)"
+              onmouseleave="resetCardTilt(this)"
+              class="card-8d h-full p-5 flex flex-col justify-between cursor-pointer group"
+            >
+              <div class="sheen"></div>
+              <div class="card-8d-content">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${tool.iconColor} p-[1px] shrink-0 shadow-md">
+                      <div class="w-full h-full rounded-[11px] bg-slate-950/90 flex items-center justify-center">
+                        ${tool.svg}
+                      </div>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-white group-hover:text-cyan-300 transition leading-snug">
+                      ${tool.title}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="togglePin(event, '${tool.id}')"
+                    title="${isPinned ? 'Unpin tool' : 'Pin tool'}"
+                    class="text-base leading-none p-1.5 rounded-lg hover:bg-slate-800/80 transition ${
+                      isPinned ? "text-amber-400" : "text-slate-500 hover:text-amber-300"
+                    }"
+                  >
+                    ${isPinned ? "★" : "☆"}
+                  </button>
+                </div>
+
+                <p class="mt-3 text-xs sm:text-[13px] text-slate-300/90 leading-relaxed">
+                  ${tool.description}
+                </p>
+              </div>
+
+              <div class="card-8d-content mt-4 pt-3 border-t border-slate-800/70 flex items-center justify-between">
+                <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-800/90 text-slate-300 border border-slate-700/60">
+                  ${tool.category}
+                </span>
+                <span class="text-xs font-semibold text-cyan-400 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+                  Launch <span>→</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function resetFilters() {
+      activeCategory = "All";
+      searchQuery = "";
+      showPinnedOnly = false;
+      document.getElementById("search-input").value = "";
+      updatePinnedBtnStyle();
+      renderCategories();
+      renderToolsGrid();
+    }
+
+    /**
+     * ============================================================================
+     * 5. 8D MOUSE TILT & SPECULAR LIGHTING ENGINE
+     * ============================================================================
+     */
+    function handleCardTilt(e, card) {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+
+      const rotateX = ((y - centerY) / centerY) * -7;
+      const rotateY = ((x - centerX) / centerX) * 7;
+
+      card.style.setProperty("--mouse-x", `${x}px`);
+      card.style.setProperty("--mouse-y", `${y}px`);
+      card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+    }
+
+    function resetCardTilt(card) {
+      card.style.transform = "rotateX(0deg) rotateY(0deg) translateY(0px)";
+    }
+
+    /**
+     * ============================================================================
+     * 6. MODAL WORKSPACE & MARKDOWN RENDERER
+     * ============================================================================
+     */
+    function openToolModal(toolId) {
+      const tool = TOOLS.find(t => t.id === toolId);
+      if (!tool) return;
+      currentTool = tool;
+      lastRawMarkdown = "";
+      assistantChatHistory = [];
+
+      document.getElementById("modal-title").textContent = tool.title;
+      document.getElementById("modal-desc").textContent = tool.description;
+      document.getElementById("modal-badge").textContent = tool.category;
+      document.getElementById("modal-icon").innerHTML = tool.svg;
+      updateModalFavButton();
+
+      const formContainer = document.getElementById("dynamic-form-container");
+      formContainer.innerHTML = tool.fields.map(field => {
+        if (field.type === "textarea") {
+          return `
+            <div>
+              <label for="field-${field.name}" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                ${field.label}
+              </label>
+              <textarea
+                id="field-${field.name}"
+                rows="${field.rows || 4}"
+                placeholder="${field.placeholder}"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 transition"
+              ></textarea>
+            </div>
+          `;
+        }
+        return `
+          <div>
+            <label for="field-${field.name}" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              ${field.label}
+            </label>
+            <input
+              id="field-${field.name}"
+              type="text"
+              placeholder="${field.placeholder}"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 transition"
+            />
+          </div>
+        `;
+      }).join("");
+
+      // Reset output pane
+      document.getElementById("output-placeholder").classList.remove("hidden");
+      document.getElementById("output-loading").classList.add("hidden");
+      document.getElementById("output-content").classList.add("hidden");
+      document.getElementById("output-content").innerHTML = "";
+
+      const modal = document.getElementById("tool-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("tool-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      currentTool = null;
+    }
+
+    function updateModalFavButton() {
+      if (!currentTool) return;
+      const btn = document.getElementById("modal-fav-btn");
+      const isPinned = pinnedTools.includes(currentTool.id);
+      btn.textContent = isPinned ? "★" : "☆";
+      btn.className = `p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 transition cursor-pointer ${
+        isPinned ? "text-amber-400" : "text-slate-300"
+      }`;
+      btn.onclick = (e) => togglePin(e, currentTool.id);
+    }
+
+    function autoFillExample() {
+      if (!currentTool) return;
+      currentTool.fields.forEach(field => {
+        const el = document.getElementById(`field-${field.name}`);
+        if (el && field.example) {
+          el.value = field.example;
+        }
+      });
+      showToast("Example parameters loaded! Click Generate with AI.");
+    }
+
+    async function runToolGeneration() {
+      if (!currentTool) return;
+
+      const entries = [];
+      let hasInput = false;
+
+      currentTool.fields.forEach(field => {
+        const el = document.getElementById(`field-${field.name}`);
+        const val = el ? el.value.trim() : "";
+        if (val) hasInput = true;
+        entries.push(`${field.label}: ${val || "(Use best grade-appropriate default)"}`);
+      });
+
+      if (!hasInput) {
+        autoFillExample();
+        currentTool.fields.forEach((field, idx) => {
+          const el = document.getElementById(`field-${field.name}`);
+          entries[idx] = `${field.label}: ${el.value.trim()}`;
+        });
+      }
+
+      const promptText = `Tool Selected: ${currentTool.title}\n\nParameters:\n${entries.join("\n")}`;
+
+      const placeholder = document.getElementById("output-placeholder");
+      const loading = document.getElementById("output-loading");
+      const outputEl = document.getElementById("output-content");
+      const genBtn = document.getElementById("generate-btn");
+
+      placeholder.classList.add("hidden");
+      outputEl.classList.add("hidden");
+      loading.classList.remove("hidden");
+      genBtn.disabled = true;
+      genBtn.classList.add("opacity-60");
+
+      try {
+        let aiText = "";
+        if (currentTool.isChat) {
+          assistantChatHistory.push({ role: "user", parts: [{ text: promptText }] });
+          aiText = await callGeminiAI(promptText, currentTool.systemPrompt, assistantChatHistory);
+          assistantChatHistory.push({ role: "model", parts: [{ text: aiText }] });
+        } else {
+          aiText = await callGeminiAI(promptText, currentTool.systemPrompt);
+        }
+
+        lastRawMarkdown = aiText;
+        outputEl.innerHTML = renderMarkdownToHTML(aiText);
+        loading.classList.add("hidden");
+        outputEl.classList.remove("hidden");
+        showToast("Generated accurately with OmniEdu AI!");
+      } catch (err) {
+        loading.classList.add("hidden");
+        placeholder.classList.remove("hidden");
+        showToast("Connection hiccup — please click Generate again.", "error");
+      } finally {
+        genBtn.disabled = false;
+        genBtn.classList.remove("opacity-60");
+      }
+    }
+
+    /**
+     * Clean, Safe Markdown-to-HTML Renderer (Supports Headings, Tables, Lists, Bold, Code)
+     */
+    function renderMarkdownToHTML(md) {
+      const escapeHtml = (str) =>
+        str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+      const lines = md.split("\n");
+      let html = "";
+      let inUl = false;
+      let inOl = false;
+      let inTable = false;
+      let tableHeaderDone = false;
+
+      const closeLists = () => {
+        if (inUl) { html += "</ul>"; inUl = false; }
+        if (inOl) { html += "</ol>"; inOl = false; }
+      };
+
+      const closeTable = () => {
+        if (inTable) { html += "</tbody></table>"; inTable = false; tableHeaderDone = false; }
+      };
+
+      const formatInline = (text) => {
+        let s = escapeHtml(text);
+        s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+        s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        return s;
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const raw = lines[i];
+        const trimmed = raw.trim();
+
+        // Markdown Table Row
+        if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+          closeLists();
+          const cells = trimmed.slice(1, -1).split("|").map(c => c.trim());
+          // Separator row like |---|---|
+          if (cells.every(c => /^[-:]+$/.test(c))) {
+            tableHeaderDone = true;
+            continue;
+          }
+          if (!inTable) {
+            inTable = true;
+            tableHeaderDone = false;
+            html += "<table><thead><tr>" + cells.map(c => `<th>${formatInline(c)}</th>`).join("") + "</tr></thead><tbody>";
+          } else {
+            html += "<tr>" + cells.map(c => `<td>${formatInline(c)}</td>`).join("") + "</tr>";
+          }
+          continue;
+        } else {
+          closeTable();
+        }
+
+        if (!trimmed) {
+          closeLists();
+          continue;
+        }
+
+        if (trimmed.startsWith("### ")) {
+          closeLists();
+          html += `<h3>${formatInline(trimmed.slice(4))}</h3>`;
+        } else if (trimmed.startsWith("## ")) {
+          closeLists();
+          html += `<h2>${formatInline(trimmed.slice(3))}</h2>`;
+        } else if (trimmed.startsWith("# ")) {
+          closeLists();
+          html += `<h1>${formatInline(trimmed.slice(2))}</h1>`;
+        } else if (trimmed.startsWith("> ")) {
+          closeLists();
+          html += `<blockquote>${formatInline(trimmed.slice(2))}</blockquote>`;
+        } else if (/^[-*•]\s+/.test(trimmed)) {
+          if (inOl) { html += "</ol>"; inOl = false; }
+          if (!inUl) { html += "<ul>"; inUl = true; }
+          html += `<li>${formatInline(trimmed.replace(/^[-*•]\s+/, ""))}</li>`;
+        } else if (/^\d+\.\s+/.test(trimmed)) {
+          if (inUl) { html += "</ul>"; inUl = false; }
+          if (!inOl) { html += "<ol>"; inOl = true; }
+          html += `<li>${formatInline(trimmed.replace(/^\d+\.\s+/, ""))}</li>`;
+        } else if (/^---+$/.test(trimmed)) {
+          closeLists();
+          html += `<hr class="my-4 border-slate-700/70" />`;
+        } else {
+          closeLists();
+          html += `<p>${formatInline(trimmed)}</p>`;
+        }
+      }
+
+      closeLists();
+      closeTable();
+      return html;
+    }
+
+    /**
+     * ============================================================================
+     * 7. CLIPBOARD & EXPORT HELPERS
+     * ============================================================================
+     */
+    function copyOutput() {
+      if (!lastRawMarkdown) {
+        showToast("Generate content first before copying.", "error");
+        return;
+      }
+      const textarea = document.createElement("textarea");
+      textarea.value = lastRawMarkdown;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("Copied formatted output to clipboard!");
+      } catch (e) {
+        showToast("Unable to copy text.", "error");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function downloadOutput() {
+      if (!lastRawMarkdown || !currentTool) {
+        showToast("Generate content first before downloading.", "error");
+        return;
+      }
+      const blob = new Blob([lastRawMarkdown], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${currentTool.id}-omniedu.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded Markdown file!");
+    }
+
+    /**
+     * ============================================================================
+     * 8. 8D NEURAL CONSTELLATION PARTICLE FIELD (RESPONSIVE CANVAS)
+     * ============================================================================
+     */
+    function initNeuralCanvas() {
+      const canvas = document.getElementById("neural-canvas");
+      const ctx = canvas.getContext("2d");
+      let width = 0;
+      let height = 0;
+      let particles = [];
+      const mouse = { x: -1000, y: -1000 };
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        const count = Math.min(75, Math.floor((width * height) / 18000));
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: Math.random() * 1.8 + 0.8,
+          hue: Math.random() > 0.5 ? "56, 189, 248" : "168, 85, 247"
+        }));
+      }
+
+      window.addEventListener("resize", resize);
+      window.addEventListener("mousemove", (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0 || p.x > width) p.vx *= -1;
+          if (p.y < 0 || p.y > height) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.hue}, 0.65)`;
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dx = p.x - p2.x;
+            const dy = p.y - p2.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = `rgba(99, 102, 241, ${(1 - dist / 130) * 0.16})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+
+          const mdx = p.x - mouse.x;
+          const mdy = p.y - mouse.y;
+          const mDist = Math.hypot(mdx, mdy);
+          if (mDist < 160) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - mDist / 160) * 0.32})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      resize();
+      animate();
+    }
+
+    /**
+     * ============================================================================
+     * 9. INITIALIZE APPLICATION ON WINDOW LOAD
+     * ============================================================================
+     */
+    window.onload = function () {
+      savePinned();
+      renderCategories();
+      renderToolsGrid();
+      initNeuralCanvas();
+
+      document.getElementById("search-input").addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        renderToolsGrid();
+      });
+
+      document.getElementById("toggle-favorites-btn").addEventListener("click", () => {
+        showPinnedOnly = !showPinnedOnly;
+        updatePinnedBtnStyle();
+        renderToolsGrid();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+      });
+    };
+  </script>
+</body>
+</html>
